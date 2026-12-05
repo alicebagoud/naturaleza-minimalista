@@ -7,6 +7,7 @@ export const CATEGORIES = [
   "Abstractos y Universo",
 ];
 
+// status: "disponible" | "vendido" | "bajo_pedido"
 export const INITIAL_PRODUCTS = [
   {
     id: 1,
@@ -47,6 +48,7 @@ export const INITIAL_PRODUCTS = [
     name: "Bosque de Eucalipto en Flor",
     price: 95000,
     category: "Botánicos y Bosques",
+    status: "disponible",
     images: ["/products/bosque-de-eucalipto-en-flor.jpg"],
     description:
       "Pieza orgánica con detalles botánicos y matices naturales del eucalipto.",
@@ -56,6 +58,7 @@ export const INITIAL_PRODUCTS = [
     name: "Camino de un Eucalipto",
     price: 85000,
     category: "Botánicos y Bosques",
+    status: "disponible",
     images: ["/products/camino-de-un-eucalipto.jpg"],
     description:
       "Cuadro hecho a mano que evoca senderos naturales y texturas orgánicas.",
@@ -65,6 +68,7 @@ export const INITIAL_PRODUCTS = [
     name: "Corazón de Semillas",
     price: 75000,
     category: "Granos y Semillas",
+    status: "disponible",
     images: ["/products/corazon-de-semillas.jpg"],
     description:
       "Diseño artesanal formado con semillas y granos seleccionados a mano.",
@@ -74,6 +78,7 @@ export const INITIAL_PRODUCTS = [
     name: "Corona Frutos Tropicales",
     price: 90000,
     category: "Cáscaras y Cortezas",
+    status: "bajo_pedido",
     images: ["/products/corona-frutos-tropicales.jpg"],
     description:
       "Obra hecha con cáscaras de frutas deshidratadas y materiales naturales.",
@@ -83,6 +88,7 @@ export const INITIAL_PRODUCTS = [
     name: "Cortezas de un Viejo Acacia",
     price: 100000,
     category: "Cáscaras y Cortezas",
+    status: "disponible",
     images: ["/products/cortezas-de-un-viejo-acacia.jpg"],
     description:
       "Textura auténtica de corteza natural trabajada artesanalmente.",
@@ -92,6 +98,7 @@ export const INITIAL_PRODUCTS = [
     name: "Diagonales",
     price: 80000,
     category: "Relieves y Texturas",
+    status: "disponible",
     images: ["/products/diagonales.jpg"],
     description:
       "Composición geométrica en diagonal construida con elementos de la naturaleza.",
@@ -101,6 +108,7 @@ export const INITIAL_PRODUCTS = [
     name: "En Relieve",
     price: 110000,
     category: "Relieves y Texturas",
+    status: "bajo_pedido",
     images: [
       "/products/en-relieve1.jpg",
       "/products/en-relieve2.jpg",
@@ -114,6 +122,7 @@ export const INITIAL_PRODUCTS = [
     name: "Érase Una Vez la Luna",
     price: 90000,
     category: "Abstractos y Universo",
+    status: "vendido",
     images: ["/products/erase-una-vez-la-luna.jpg"],
     description:
       "Obra evocadora hecha a mano con texturas y tonos naturales.",
@@ -123,6 +132,7 @@ export const INITIAL_PRODUCTS = [
     name: "Eucalyptus Bark",
     price: 95000,
     category: "Cáscaras y Cortezas",
+    status: "disponible",
     images: [
       "/products/eucalyptus-bark1.jpg",
       "/products/eucalyptus-bark2.jpg",
@@ -135,6 +145,7 @@ export const INITIAL_PRODUCTS = [
     name: "Gotas de Rocío Sobre un Fósil",
     price: 90000,
     category: "Relieves y Texturas",
+    status: "disponible",
     images: ["/products/gotas-de-rocio-sobre-un-fosil.jpg"],
     description:
       "Detalle orgánico que combina formas fósiles y texturas naturales.",
@@ -144,6 +155,7 @@ export const INITIAL_PRODUCTS = [
     name: "La Más Bella",
     price: 95000,
     category: "Botánicos y Bosques",
+    status: "disponible",
     images: [
       "/products/la-mas-bella.jpg",
       "/products/la-mas-bella-2.jpg",
@@ -156,6 +168,7 @@ export const INITIAL_PRODUCTS = [
     name: "Laberinto Natural",
     price: 85000,
     category: "Relieves y Texturas",
+    status: "bajo_pedido",
     images: ["/products/laberinto-natural.jpg"],
     description:
       "Recorrido visual tejido con materiales orgánicos y semillas.",
@@ -165,6 +178,7 @@ export const INITIAL_PRODUCTS = [
     name: "Luna Llena",
     price: 85000,
     category: "Abstractos y Universo",
+    status: "disponible",
     images: ["/products/luna-llena.jpg"],
     description:
       "Composición circular minimalista hecha con elementos de la tierra.",
@@ -174,6 +188,7 @@ export const INITIAL_PRODUCTS = [
     name: "Movimiento Neuronal",
     price: 90000,
     category: "Abstractos y Universo",
+    status: "disponible",
     images: ["/products/movimiento-neuronal.jpg"],
     description:
       "Trama orgánica de líneas y semillas naturales con movimiento.",
@@ -183,6 +198,7 @@ export const INITIAL_PRODUCTS = [
     name: "Movimientos",
     price: 85000,
     category: "Relieves y Texturas",
+    status: "vendido",
     images: ["/products/movimientos.jpg"],
     description:
       "Ritmo y textura natural trabajados a mano en cada detalle.",
@@ -192,6 +208,7 @@ export const INITIAL_PRODUCTS = [
     name: "Palitos Viejo Cerezo",
     price: 80000,
     category: "Cáscaras y Cortezas",
+    status: "disponible",
     images: ["/products/palitos-viejo-cerezo.jpg"],
     description:
       "Cuadro elaborado con ramas y restos naturales de cerezo.",
@@ -201,6 +218,7 @@ export const INITIAL_PRODUCTS = [
     name: "Pared de Cortezas",
     price: 105000,
     category: "Cáscaras y Cortezas",
+    status: "bajo_pedido",
     images: [
       "/products/pared-de-cortezas1.jpg",
       "/products/pared-de-cortezas2.jpg",
@@ -213,6 +231,7 @@ export const INITIAL_PRODUCTS = [
     name: "Partitura Musical",
     price: 85000,
     category: "Abstractos y Universo",
+    status: "disponible",
     images: ["/products/partitura-musical.jpg"],
     description:
       "Composición orgánica que sugiere el ritmo de una partitura en elementos naturales.",
@@ -222,6 +241,7 @@ export const INITIAL_PRODUCTS = [
     name: "Ritmo",
     price: 80000,
     category: "Relieves y Texturas",
+    status: "disponible",
     images: ["/products/ritmo.jpg"],
     description:
       "Secuencia visual de texturas y semillas con armonía natural.",
@@ -231,6 +251,7 @@ export const INITIAL_PRODUCTS = [
     name: "Semillas Ardiendo",
     price: 90000,
     category: "Granos y Semillas",
+    status: "disponible",
     images: ["/products/semillas-ardiendo.jpg"],
     description:
       "Obra hecha con semillas y granos de tonos cálidos y profundos.",
@@ -240,6 +261,7 @@ export const INITIAL_PRODUCTS = [
     name: "Semillas de Flor",
     price: 85000,
     category: "Granos y Semillas",
+    status: "disponible",
     images: [
       "/products/semillas-de-flor.jpg",
       "/products/semillas-de-flor-2.jpg",
@@ -252,6 +274,7 @@ export const INITIAL_PRODUCTS = [
     name: "Simetrías",
     price: 85000,
     category: "Relieves y Texturas",
+    status: "bajo_pedido",
     images: ["/products/simetrias.jpg"],
     description:
       "Equilibrio y simetría construidos con elementos orgánicos.",
@@ -261,6 +284,7 @@ export const INITIAL_PRODUCTS = [
     name: "Sol",
     price: 95000,
     category: "Abstractos y Universo",
+    status: "disponible",
     images: ["/products/sol1.jpg", "/products/sol2.jpg", "/products/sol3.jpg"],
     description:
       "Serie inspirada en el sol con detalles y texturas naturales.",
@@ -270,6 +294,7 @@ export const INITIAL_PRODUCTS = [
     name: "Telas de Semillas",
     price: 90000,
     category: "Granos y Semillas",
+    status: "disponible",
     images: ["/products/telas-de-semillas.jpg"],
     description:
       "Trama natural elaborada con semillas y granos dispuestos a mano.",
@@ -279,6 +304,7 @@ export const INITIAL_PRODUCTS = [
     name: "Tonos Fragmentados",
     price: 85000,
     category: "Relieves y Texturas",
+    status: "vendido",
     images: ["/products/tonos-fragmentados.jpg"],
     description:
       "Fragmentos naturales combinados con matices orgánicos.",
@@ -288,6 +314,7 @@ export const INITIAL_PRODUCTS = [
     name: "Tonos y Contrastes",
     price: 85000,
     category: "Relieves y Texturas",
+    status: "disponible",
     images: ["/products/tonos-y-contrastes.jpg"],
     description:
       "Contraste sutil entre tonos claros y oscuros de la naturaleza.",
@@ -297,6 +324,7 @@ export const INITIAL_PRODUCTS = [
     name: "Tres Perfiles",
     price: 95000,
     category: "Abstractos y Universo",
+    status: "disponible",
     images: ["/products/tres-perfiles.jpg"],
     description:
       "Composición de tres perfiles trabajada con materiales naturales.",
@@ -306,6 +334,7 @@ export const INITIAL_PRODUCTS = [
     name: "Universo",
     price: 100000,
     category: "Abstractos y Universo",
+    status: "bajo_pedido",
     images: ["/products/universo.jpg"],
     description:
       "Obra de inspiración cósmica elaborada con elementos naturales.",
@@ -315,6 +344,7 @@ export const INITIAL_PRODUCTS = [
     name: "Viento en Hojas y Semillas",
     price: 95000,
     category: "Granos y Semillas",
+    status: "disponible",
     images: [
       "/products/viento-en-hojas-y-semillas1.jpg",
       "/products/viento-en-hojas-y-semillas2.jpg",

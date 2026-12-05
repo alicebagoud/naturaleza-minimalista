@@ -8,22 +8,30 @@ const STATUS_CONFIG = {
     filterLabel: "Disponibles",
     waNote: "Pieza única disponible",
     cta: "Agregar al pedido",
-    badgeClass: "bg-[#2F4538]/12 text-[#2F4538] border-[#2F4538]/25",
+    badgeClass: "bg-[#2F4538]/14 text-[#23382B] border-[#2F4538]/30",
   },
   vendido: {
     label: "Vendido · Pedir similar",
     filterLabel: "Vendidos (similar)",
     waNote: "Ya vendido — consultar encargo similar",
     cta: "Pedir similar",
-    badgeClass: "bg-[#6B6659]/15 text-[#555146] border-[#6B6659]/25",
+    badgeClass: "bg-[#6E5B4F]/16 text-[#4A3B32] border-[#6E5B4F]/30",
   },
   bajo_pedido: {
     label: "Bajo pedido a medida",
     filterLabel: "Bajo pedido",
     waNote: "Bajo pedido personalizado",
-    cta: "Encargar a medida",
-    badgeClass: "bg-[#8C583A]/15 text-[#5C3A21] border-[#8C583A]/25",
+    cta: "Cotizar a medida",
+    badgeClass: "bg-[#9C5A34]/16 text-[#69391D] border-[#9C5A34]/30",
   },
+};
+
+const CATEGORY_BADGE_CLASSES = {
+  "Granos y Semillas": "bg-[#7C5A36]/14 text-[#543B20] border-[#7C5A36]/25",
+  "Cáscaras y Cortezas": "bg-[#8C4A32]/14 text-[#5C2E1E] border-[#8C4A32]/25",
+  "Botánicos y Bosques": "bg-[#2F4538]/14 text-[#22352A] border-[#2F4538]/25",
+  "Relieves y Texturas": "bg-[#4A5D66]/14 text-[#2D3B42] border-[#4A5D66]/25",
+  "Abstractos y Universo": "bg-[#5D496E]/14 text-[#3D2E4A] border-[#5D496E]/25",
 };
 
 const formatPrice = (price) =>
@@ -33,29 +41,43 @@ const formatPrice = (price) =>
     maximumFractionDigits: 0,
   }).format(price);
 
+const getProductImages = (product) => {
+  if (!product) return [];
+  if (Array.isArray(product.images) && product.images.length > 0) {
+    return product.images;
+  }
+  return product.image ? [product.image] : [];
+};
+
 export default function App() {
+  // Reemplaza por el número real de tu mamá (con indicativo de país, sin + ni espacios) y su Instagram
+  const numeroWhatsapp = "573000000000";
+  const instagramUrl = "https://www.instagram.com/";
+
   // Multiselección de categorías y estados ([] significa "sin filtro / todos")
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedStatuses, setSelectedStatuses] = useState([]);
   const [isFiltersOpen, setIsFiltersOpen] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
+  // Índice de imagen activa por producto { [productId]: index }
+  const [imageIndexes, setImageIndexes] = useState({});
+
   const [favorites, setFavorites] = useState([]);
   const [isFavOpen, setIsFavOpen] = useState(false);
 
-const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
-  favorites.includes(p.id)
-);
   const [carrito, setCarrito] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [highlightedId, setHighlightedId] = useState(null);
+
   const [reviews, setReviews] = useState({});
   const [openReviewId, setOpenReviewId] = useState(null);
   const [reviewForm, setReviewForm] = useState({ author: "", rating: 5, text: "" });
+
+  // selectedArtwork guarda { product, imageIndex }
   const [selectedArtwork, setSelectedArtwork] = useState(null);
 
-  const numeroWhatsapp = "573164194853"; // Reemplaza por el número real de tu mamá
-  const instagramUrl = "https://www.instagram.com/marialaurabag/";
-
+  // Descargar reseñas reales desde Supabase al abrir la página
   useEffect(() => {
     const descargarResenas = async () => {
       const { data, error } = await supabase
@@ -91,6 +113,25 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const getActiveImgIndex = (productId, totalImages) => {
+    if (!totalImages) return 0;
+    const current = imageIndexes[productId] || 0;
+    return current >= totalImages ? 0 : current;
+  };
+
+  const changeProductImage = (productId, totalImages, delta) => {
+    if (totalImages <= 1) return;
+    setImageIndexes((prev) => {
+      const current = prev[productId] || 0;
+      const next = (current + delta + totalImages) % totalImages;
+      return { ...prev, [productId]: next };
+    });
+  };
+
+  const setSpecificProductImage = (productId, index) => {
+    setImageIndexes((prev) => ({ ...prev, [productId]: index }));
+  };
+
   const toggleCategory = (cat) => {
     if (cat === "Todos") {
       setSelectedCategories([]);
@@ -123,6 +164,10 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
     return matchesCategory && matchesStatus;
   });
 
+  const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
+    favorites.includes(p.id)
+  );
+
   const toggleFavorite = (id) => {
     setFavorites((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -151,6 +196,25 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
         )
         .filter((item) => item.cantidad > 0)
     );
+  };
+
+  const vaciarCarrito = () => {
+    setCarrito([]);
+  };
+
+  const irAProducto = (productId) => {
+    setIsCartOpen(false);
+    setIsFavOpen(false);
+    limpiarTodosLosFiltros();
+
+    setTimeout(() => {
+      const el = document.getElementById(`producto-${productId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        setHighlightedId(productId);
+        setTimeout(() => setHighlightedId(null), 2200);
+      }
+    }, 120);
   };
 
   const totalItemsCarrito = carrito.reduce((acc, item) => acc + item.cantidad, 0);
@@ -219,6 +283,13 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
   const hayFiltrosActivos =
     selectedCategories.length > 0 || selectedStatuses.length > 0;
 
+  const modalProduct = selectedArtwork?.product || null;
+  const modalImages = getProductImages(modalProduct);
+  const modalImgIndex =
+    modalImages.length > 0
+      ? Math.min(selectedArtwork?.imageIndex || 0, modalImages.length - 1)
+      : 0;
+
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F7F4EC] text-[#23261E] selection:bg-[#2F4538] selection:text-[#F7F4EC]">
       {/* Barra superior */}
@@ -230,7 +301,7 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-5 text-xs shrink-0">
+          <div className="flex items-center gap-2 sm:gap-4 text-xs shrink-0">
             <a
               href={instagramUrl}
               target="_blank"
@@ -240,12 +311,12 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
               Instagram
             </a>
             <button
-  type="button"
-  onClick={() => setIsFavOpen(true)}
-  className="whitespace-nowrap px-3 py-1.5 rounded-full border border-[#23261E]/20 bg-[#EFEAE0] hover:bg-[#E4DDD0] transition text-xs"
->
-  Guardados ({favorites.length})
-</button>
+              type="button"
+              onClick={() => setIsFavOpen(true)}
+              className="whitespace-nowrap px-3 py-1.5 rounded-full border border-[#23261E]/20 bg-[#EFEAE0] hover:bg-[#E4DDD0] transition text-xs"
+            >
+              Guardados ({favorites.length})
+            </button>
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
@@ -495,20 +566,101 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
                   const isOpen = openReviewId === product.id;
                   const statusInfo =
                     STATUS_CONFIG[product.status] || STATUS_CONFIG.disponible;
+                  const categoryBadge =
+                    CATEGORY_BADGE_CLASSES[product.category] ||
+                    "bg-[#EFEAE0] text-[#23261E] border-[#23261E]/15";
+
+                  const productImages = getProductImages(product);
+                  const activeIdx = getActiveImgIndex(
+                    product.id,
+                    productImages.length
+                  );
+                  const currentSrc = productImages[activeIdx] || "";
+                  const isHighlighted = highlightedId === product.id;
 
                   return (
                     <article
                       key={product.id}
-                      className="group bg-[#FCFBF7] border border-[#23261E]/12 rounded-2xl p-4 flex flex-col justify-between transition hover:border-[#2F4538]/40"
+                      id={`producto-${product.id}`}
+                      className={`group bg-[#FCFBF7] rounded-2xl p-4 flex flex-col justify-between transition-all border ${
+                        isHighlighted
+                          ? "ring-4 ring-[#2F4538]/35 border-[#2F4538]"
+                          : "border-[#23261E]/12 hover:border-[#2F4538]/40"
+                      }`}
                     >
                       <div>
                         <div className="relative aspect-square rounded-xl overflow-hidden bg-[#EFEAE0] mb-4">
                           <img
-                            src={product.images?.[0] || ""}
-                            alt={product.name}
-                            onClick={() => setSelectedArtwork(product)}
+                            src={currentSrc}
+                            alt={
+                              productImages.length > 1
+                                ? `${product.name} (${activeIdx + 1}/${productImages.length})`
+                                : product.name
+                            }
+                            onClick={() =>
+                              setSelectedArtwork({
+                                product,
+                                imageIndex: activeIdx,
+                              })
+                            }
                             className="w-full h-full object-cover cursor-zoom-in group-hover:scale-[1.03] transition duration-500"
                           />
+
+                          {/* Controles para múltiples fotos */}
+                          {productImages.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  changeProductImage(
+                                    product.id,
+                                    productImages.length,
+                                    -1
+                                  );
+                                }}
+                                aria-label="Foto anterior"
+                                className="absolute left-2.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-[#F7F4EC]/90 text-[#23261E] border border-[#23261E]/15 shadow flex items-center justify-center text-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition"
+                              >
+                                ‹
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  changeProductImage(
+                                    product.id,
+                                    productImages.length,
+                                    1
+                                  );
+                                }}
+                                aria-label="Siguiente foto"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-[#F7F4EC]/90 text-[#23261E] border border-[#23261E]/15 shadow flex items-center justify-center text-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition"
+                              >
+                                ›
+                              </button>
+
+                              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#1D2019]/55 backdrop-blur-xs px-2.5 py-1 rounded-full">
+                                {productImages.map((_, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSpecificProductImage(product.id, idx);
+                                    }}
+                                    aria-label={`Ver foto ${idx + 1}`}
+                                    className={`h-1.5 rounded-full transition-all ${
+                                      idx === activeIdx
+                                        ? "w-4 bg-[#F7F4EC]"
+                                        : "w-1.5 bg-[#F7F4EC]/55"
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </>
+                          )}
+
                           <button
                             type="button"
                             onClick={() => toggleFavorite(product.id)}
@@ -527,17 +679,25 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
                           </span>
                           <button
                             type="button"
-                            onClick={() => setSelectedArtwork(product)}
+                            onClick={() =>
+                              setSelectedArtwork({
+                                product,
+                                imageIndex: activeIdx,
+                              })
+                            }
                             className="text-[11px] uppercase tracking-[0.14em] underline underline-offset-4 text-[#6B6659] hover:text-[#23261E]"
                           >
                             Ampliar
                           </button>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <p className="text-[11px] uppercase tracking-[0.16em] text-[#2F4538]">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span
+                            className={`text-[10px] uppercase tracking-[0.14em] font-medium px-2.5 py-0.5 rounded-full border ${categoryBadge}`}
+                          >
                             {product.category}
-                          </p>
+                          </span>
+
                           {reviewCount > 0 && (
                             <span
                               className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EFEAE0] text-[#23261E] border border-[#23261E]/15 shrink-0"
@@ -669,8 +829,8 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
         </div>
       </main>
 
-      {/* Visor en grande */}
-      {selectedArtwork && (
+      {/* Visor en grande con soporte para varias fotos */}
+      {modalProduct && (
         <div
           onClick={() => setSelectedArtwork(null)}
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
@@ -682,14 +842,14 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.18em] text-[#2F4538]">
-                  {selectedArtwork.category} ·{" "}
+                  {modalProduct.category} ·{" "}
                   {(
-                    STATUS_CONFIG[selectedArtwork.status] ||
+                    STATUS_CONFIG[modalProduct.status] ||
                     STATUS_CONFIG.disponible
                   ).label}
                 </p>
                 <h3 className="font-serif text-2xl sm:text-3xl text-[#1D2019]">
-                  {selectedArtwork.name}
+                  {modalProduct.name}
                 </h3>
               </div>
               <button
@@ -701,36 +861,219 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
               </button>
             </div>
 
-            <div className="w-full min-h-[50vh] sm:min-h-[65vh] rounded-2xl bg-[#EFEAE0] flex items-center justify-center p-3">
+            <div className="relative w-full min-h-[50vh] sm:min-h-[62vh] rounded-2xl bg-[#EFEAE0] flex items-center justify-center p-3">
               <img
-                src={selectedArtwork.images?.[0] || ""}
-                alt={selectedArtwork.name}
-                className="max-h-[68vh] w-full object-contain rounded-xl"
+                src={modalImages[modalImgIndex] || ""}
+                alt={`${modalProduct.name} - vista ${modalImgIndex + 1}`}
+                className="max-h-[66vh] w-full object-contain rounded-xl"
               />
+
+              {modalImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedArtwork((prev) => ({
+                        ...prev,
+                        imageIndex:
+                          (modalImgIndex - 1 + modalImages.length) %
+                          modalImages.length,
+                      }))
+                    }
+                    aria-label="Imagen anterior"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-[#F7F4EC]/95 text-[#23261E] border border-[#23261E]/20 shadow flex items-center justify-center text-base"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedArtwork((prev) => ({
+                        ...prev,
+                        imageIndex: (modalImgIndex + 1) % modalImages.length,
+                      }))
+                    }
+                    aria-label="Imagen siguiente"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-[#F7F4EC]/95 text-[#23261E] border border-[#23261E]/20 shadow flex items-center justify-center text-base"
+                  >
+                    ›
+                  </button>
+                </>
+              )}
             </div>
 
-            <p className="text-sm text-[#555146]">{selectedArtwork.description}</p>
+            {modalImages.length > 1 && (
+              <div className="flex items-center justify-center gap-2">
+                {modalImages.map((imgUrl, idx) => (
+                  <button
+                    key={imgUrl}
+                    type="button"
+                    onClick={() =>
+                      setSelectedArtwork((prev) => ({ ...prev, imageIndex: idx }))
+                    }
+                    className={`h-14 w-14 rounded-xl overflow-hidden border-2 transition ${
+                      idx === modalImgIndex
+                        ? "border-[#2F4538] scale-105"
+                        : "border-transparent opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={`Miniatura ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <p className="text-sm text-[#555146]">{modalProduct.description}</p>
 
             <div className="flex items-center justify-between pt-2 border-t border-[#23261E]/10">
               <span className="text-lg font-semibold text-[#1D2019]">
-                {formatPrice(selectedArtwork.price)}
+                {formatPrice(modalProduct.price)}
               </span>
               <button
                 type="button"
                 onClick={() => {
-                  agregarAlCarrito(selectedArtwork);
+                  agregarAlCarrito(modalProduct);
                   setSelectedArtwork(null);
                 }}
                 className="px-6 py-2.5 rounded-full bg-[#2F4538] text-[#F7F4EC] text-xs uppercase tracking-[0.14em] hover:bg-[#23261E] transition"
               >
                 {
                   (
-                    STATUS_CONFIG[selectedArtwork.status] ||
+                    STATUS_CONFIG[modalProduct.status] ||
                     STATUS_CONFIG.disponible
                   ).cta
                 }
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Panel lateral de Favoritos */}
+      {isFavOpen && (
+        <div
+          onClick={() => setIsFavOpen(false)}
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-[#F7F4EC] h-full p-6 flex flex-col justify-between shadow-2xl"
+          >
+            <div className="overflow-y-auto pr-1">
+              <div className="flex items-center justify-between pb-4 border-b border-[#23261E]/15">
+                <h3 className="font-serif text-2xl text-[#1D2019]">
+                  Guardados ({favoriteProducts.length})
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsFavOpen(false)}
+                  className="text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-[#23261E]/20"
+                >
+                  Cerrar
+                </button>
+              </div>
+
+              {favoriteProducts.length === 0 ? (
+                <p className="text-sm text-[#555146] py-12 text-center">
+                  Aún no has guardado ningún cuadro con el corazón.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {favoriteProducts.map((item) => {
+                    const estadoInfo =
+                      STATUS_CONFIG[item.status] || STATUS_CONFIG.disponible;
+                    const firstImg = getProductImages(item)[0] || "";
+                    return (
+                      <div
+                        key={item.id}
+                        className="bg-[#FCFBF7] border border-[#23261E]/12 rounded-2xl p-3.5 flex gap-3 items-center"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => irAProducto(item.id)}
+                          className="shrink-0"
+                        >
+                          <img
+                            src={firstImg}
+                            alt={item.name}
+                            className="w-16 h-16 rounded-xl object-cover"
+                          />
+                        </button>
+                        <div className="flex-1 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => irAProducto(item.id)}
+                            className="font-medium text-sm text-[#1D2019] truncate block text-left hover:underline"
+                          >
+                            {item.name}
+                          </button>
+                          <p className="text-[11px] text-[#6B6659]">
+                            {estadoInfo.label}
+                          </p>
+                          <p className="text-xs font-semibold text-[#1D2019] mt-0.5">
+                            {formatPrice(item.price)}
+                          </p>
+                          <div className="flex items-center gap-3 mt-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                agregarAlCarrito(item);
+                                setIsFavOpen(false);
+                                setIsCartOpen(true);
+                              }}
+                              className="text-[11px] font-medium text-[#2F4538] underline"
+                            >
+                              {estadoInfo.cta}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleFavorite(item.id)}
+                              className="text-[11px] text-[#6B6659] hover:text-[#1D2019]"
+                            >
+                              Quitar
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {favoriteProducts.length > 0 && (
+              <div className="pt-4 border-t border-[#23261E]/15">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCarrito((prev) => {
+                      let actualizado = [...prev];
+                      favoriteProducts.forEach((fav) => {
+                        const idx = actualizado.findIndex((c) => c.id === fav.id);
+                        if (idx > -1) {
+                          actualizado[idx] = {
+                            ...actualizado[idx],
+                            cantidad: actualizado[idx].cantidad + 1,
+                          };
+                        } else {
+                          actualizado.push({ ...fav, cantidad: 1 });
+                        }
+                      });
+                      return actualizado;
+                    });
+                    setIsFavOpen(false);
+                    setIsCartOpen(true);
+                  }}
+                  className="w-full py-3.5 rounded-full bg-[#2F4538] text-[#F7F4EC] text-xs uppercase tracking-[0.14em] hover:bg-[#23261E] transition"
+                >
+                  Pasar todos los guardados al pedido
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -750,13 +1093,24 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
                 <h3 className="font-serif text-2xl text-[#1D2019]">
                   Tu selección ({totalItemsCarrito})
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setIsCartOpen(false)}
-                  className="text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-[#23261E]/20"
-                >
-                  Cerrar
-                </button>
+                <div className="flex items-center gap-2">
+                  {carrito.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={vaciarCarrito}
+                      className="text-xs text-[#6B6659] underline hover:text-[#1D2019]"
+                    >
+                      Vaciar
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsCartOpen(false)}
+                    className="text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-[#23261E]/20"
+                  >
+                    Cerrar
+                  </button>
+                </div>
               </div>
 
               {carrito.length === 0 ? (
@@ -768,20 +1122,32 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
                   {carrito.map((item) => {
                     const estadoInfo =
                       STATUS_CONFIG[item.status] || STATUS_CONFIG.disponible;
+                    const firstImg = getProductImages(item)[0] || "";
                     return (
                       <div
                         key={item.id}
                         className="bg-[#FCFBF7] border border-[#23261E]/12 rounded-2xl p-3.5 flex gap-3 items-center"
                       >
-                        <img
-                          src={item.images?.[0] || ""}
-                          alt={item.name}
-                          className="w-16 h-16 rounded-xl object-cover shrink-0"
-                        />
+                        <button
+                          type="button"
+                          onClick={() => irAProducto(item.id)}
+                          className="shrink-0"
+                          title="Ir al cuadro en el catálogo"
+                        >
+                          <img
+                            src={firstImg}
+                            alt={item.name}
+                            className="w-16 h-16 rounded-xl object-cover hover:opacity-85 transition"
+                          />
+                        </button>
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-sm text-[#1D2019] truncate">
+                          <button
+                            type="button"
+                            onClick={() => irAProducto(item.id)}
+                            className="font-medium text-sm text-[#1D2019] truncate block text-left hover:underline"
+                          >
                             {item.name}
-                          </h4>
+                          </button>
                           <p className="text-[11px] text-[#6B6659]">
                             {estadoInfo.label}
                           </p>
@@ -855,120 +1221,6 @@ const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
         >
           Pedido ({totalItemsCarrito}) · {formatPrice(totalEstimado)}
         </button>
-      )}
-
-      {/* Modal lateral de Favoritos */}
-      {isFavOpen && (
-        <div
-          onClick={() => setIsFavOpen(false)}
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[#F7F4EC] h-full p-6 flex flex-col justify-between shadow-2xl"
-          >
-            <div className="overflow-y-auto pr-1">
-              <div className="flex items-center justify-between pb-4 border-b border-[#23261E]/15">
-                <h3 className="font-serif text-2xl text-[#1D2019]">
-                  Guardados ({favoriteProducts.length})
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setIsFavOpen(false)}
-                  className="text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-[#23261E]/20"
-                >
-                  Cerrar
-                </button>
-              </div>
-
-              {favoriteProducts.length === 0 ? (
-                <p className="text-sm text-[#555146] py-12 text-center">
-                  Aún no has guardado ningún cuadro con el corazón.
-                </p>
-              ) : (
-                <div className="mt-4 space-y-3">
-                  {favoriteProducts.map((item) => {
-                    const estadoInfo =
-                      STATUS_CONFIG[item.status] || STATUS_CONFIG.disponible;
-                    return (
-                      <div
-                        key={item.id}
-                        className="bg-[#FCFBF7] border border-[#23261E]/12 rounded-2xl p-3.5 flex gap-3 items-center"
-                      >
-                        <img
-                          src={item.images?.[0] || ""}
-                          alt={item.name}
-                          className="w-16 h-16 rounded-xl object-cover shrink-0"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-sm text-[#1D2019] truncate">
-                            {item.name}
-                          </h4>
-                          <p className="text-[11px] text-[#6B6659]">
-                            {estadoInfo.label}
-                          </p>
-                          <p className="text-xs font-semibold text-[#1D2019] mt-0.5">
-                            {formatPrice(item.price)}
-                          </p>
-                          <div className="flex items-center gap-3 mt-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                agregarAlCarrito(item);
-                                setIsFavOpen(false);
-                                setIsCartOpen(true);
-                              }}
-                              className="text-[11px] font-medium text-[#2F4538] underline"
-                            >
-                              {estadoInfo.cta}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => toggleFavorite(item.id)}
-                              className="text-[11px] text-[#6B6659] hover:text-[#1D2019]"
-                            >
-                              Quitar
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {favoriteProducts.length > 0 && (
-              <div className="pt-4 border-t border-[#23261E]/15">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCarrito((prev) => {
-                      let actualizado = [...prev];
-                      favoriteProducts.forEach((fav) => {
-                        const idx = actualizado.findIndex((c) => c.id === fav.id);
-                        if (idx > -1) {
-                          actualizado[idx] = {
-                            ...actualizado[idx],
-                            cantidad: actualizado[idx].cantidad + 1,
-                          };
-                        } else {
-                          actualizado.push({ ...fav, cantidad: 1 });
-                        }
-                      });
-                      return actualizado;
-                    });
-                    setIsFavOpen(false);
-                    setIsCartOpen(true);
-                  }}
-                  className="w-full py-3.5 rounded-full bg-[#2F4538] text-[#F7F4EC] text-xs uppercase tracking-[0.14em] hover:bg-[#23261E] transition"
-                >
-                  Pasar todos los guardados al pedido
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
       )}
     </div>
   );
