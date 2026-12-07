@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { supabase } from "./supabaseClient";
 import { CATEGORIES, INITIAL_PRODUCTS } from "./data/products";
 
+
 const STATUS_CONFIG = {
   disponible: {
     label: "Pieza única · Disponible",
@@ -16,13 +17,6 @@ const STATUS_CONFIG = {
     waNote: "Ya vendido — consultar encargo similar",
     cta: "Pedir similar",
     badgeClass: "bg-[#6E5B4F]/16 text-[#4A3B32] border-[#6E5B4F]/30",
-  },
-  bajo_pedido: {
-    label: "Bajo pedido a medida",
-    filterLabel: "Bajo pedido",
-    waNote: "Bajo pedido personalizado",
-    cta: "Cotizar a medida",
-    badgeClass: "bg-[#9C5A34]/16 text-[#69391D] border-[#9C5A34]/30",
   },
 };
 
@@ -51,10 +45,12 @@ const getProductImages = (product) => {
 
 export default function App() {
   // Reemplaza por el número real de tu mamá (con indicativo de país, sin + ni espacios) y su Instagram
-  const numeroWhatsapp = "573000000000";
+  const numeroWhatsapp = "573164194853";
   const instagramUrl = "https://www.instagram.com/";
 
   // Multiselección de categorías y estados ([] significa "sin filtro / todos")
+  const [sortOrder, setSortOrder] = useState("default");
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedStatuses, setSelectedStatuses] = useState([]);
   const [isFiltersOpen, setIsFiltersOpen] = useState(true);
@@ -153,6 +149,7 @@ export default function App() {
   const limpiarTodosLosFiltros = () => {
     setSelectedCategories([]);
     setSelectedStatuses([]);
+    setSortOrder("default");
   };
 
   const filteredProducts = INITIAL_PRODUCTS.filter((p) => {
@@ -162,6 +159,10 @@ export default function App() {
     const matchesStatus =
       selectedStatuses.length === 0 || selectedStatuses.includes(itemStatus);
     return matchesCategory && matchesStatus;
+  }).sort((a, b) => {
+    if (sortOrder === "price_asc") return a.price - b.price;
+    if (sortOrder === "price_desc") return b.price - a.price;
+    return 0;
   });
 
   const favoriteProducts = INITIAL_PRODUCTS.filter((p) =>
@@ -280,8 +281,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const hayFiltrosActivos =
-    selectedCategories.length > 0 || selectedStatuses.length > 0;
+  const totalFiltrosActivos =
+    selectedCategories.length +
+    selectedStatuses.length +
+    (sortOrder !== "default" ? 1 : 0);
+
+  const hayFiltrosActivos = totalFiltrosActivos > 0;
 
   const modalProduct = selectedArtwork?.product || null;
   const modalImages = getProductImages(modalProduct);
@@ -302,6 +307,20 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4 text-xs shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setIsAboutOpen(true);
+                setTimeout(() => {
+                  document
+                    .getElementById("sobre-mi-panel")
+                    ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }, 60);
+              }}
+              className="hidden sm:inline uppercase tracking-[0.14em] hover:text-[#2F4538] transition cursor-pointer"
+            >
+              Sobre mí
+            </button>
             <a
               href={instagramUrl}
               target="_blank"
@@ -329,62 +348,140 @@ export default function App() {
       </header>
 
       {/* Portada editorial */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-[#23261E]/10">
-        <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#2F4538] font-medium">
-            Obras únicas · Disponibles, vendidos como referencia o a medida
-          </p>
-          <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl leading-[1.1] text-[#1D2019]">
-            Lo que la tierra guarda, convertido en cuadro.
-          </h1>
-          <p className="text-sm sm:text-base text-[#555146] max-w-xl leading-relaxed">
-            Cortezas de árbol, cáscaras secas de frutas, granos de café, lentejas,
-            garbanzos y pepas de cereza, mandarina o manzana trabajados a mano.
-          </p>
-          <div className="pt-1 flex flex-wrap items-center gap-3">
-            <a
-              href="#obras"
-              className="bg-[#23261E] text-[#F7F4EC] px-6 py-3 rounded-full text-xs uppercase tracking-[0.14em] hover:bg-[#2F4538] transition"
-            >
-              Ver Cuadros
-            </a>
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sm:hidden px-4 py-3 rounded-full border border-[#23261E]/20 bg-[#EFEAE0] text-xs"
-            >
-              Instagram
-            </a>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5">
-          <div className="bg-[#EFEAE0] border border-[#23261E]/15 rounded-3xl p-5 sm:p-7 space-y-4">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#6B6659]">
-              Materia prima natural
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 border-b border-[#23261E]/10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#2F4538] font-medium">
+              Obras únicas · Disponibles, vendidos como referencia o a medida
             </p>
-            <div className="flex flex-wrap gap-2">
-              {[
-                "Cáscara de árbol",
-                "Frutas secas",
-                "Café",
-                "Lenteja",
-                "Garbanzo",
-                "Pepa de cereza",
-                "Pepa de mandarina",
-                "Pepa de manzana",
-              ].map((mat) => (
-                <span
-                  key={mat}
-                  className="text-xs px-3 py-1.5 rounded-full bg-[#F7F4EC] text-[#2F4538] border border-[#2F4538]/15"
-                >
-                  {mat}
-                </span>
-              ))}
+            <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl leading-[1.1] text-[#1D2019]">
+              Lo que la tierra ofrece, convertido en cuadro.
+            </h1>
+            <p className="text-sm sm:text-base text-[#555146] max-w-xl leading-relaxed">
+              Por amor y respeto por los árboles y la naturaleza, hago una
+              metamorfosis de obras únicas a partir de materiales derivados de
+              árboles nativos, trabajados a mano.
+            </p>
+
+            {/* Botones principales: Ver Cuadros + Sobre mí */}
+            <div className="pt-1 flex flex-wrap items-center gap-3">
+              <a
+                href="#obras"
+                className="bg-[#23261E] text-[#F7F4EC] px-6 py-3 rounded-full text-xs uppercase tracking-[0.14em] hover:bg-[#2F4538] transition"
+              >
+                Ver Cuadros
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setIsAboutOpen((prev) => !prev)}
+                className={`px-6 py-3 rounded-full text-xs uppercase tracking-[0.14em] border transition cursor-pointer ${
+                  isAboutOpen
+                    ? "bg-[#2F4538] text-[#F7F4EC] border-[#2F4538]"
+                    : "bg-[#FCFBF7] text-[#23261E] border-[#23261E]/25 hover:bg-[#EFEAE0]"
+                }`}
+              >
+                {isAboutOpen ? "Cerrar Sobre mí" : "Sobre mí"}
+              </button>
+
+              
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="bg-[#EFEAE0] border border-[#23261E]/15 rounded-3xl p-5 sm:p-7 space-y-4">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[#6B6659]">
+                Materia prima natural
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  "Cortezas de árbol",
+                  "Frutas secas",
+                  "Granos",
+                  "Semillas",
+                  "Hojas",
+                  "Cáscaras",
+                  "Flores",
+                  "Otros elementos naturales",
+                ].map((mat) => (
+                  <span
+                    key={mat}
+                    className="text-xs px-3 py-1.5 rounded-full bg-[#F7F4EC] text-[#2F4538] border border-[#2F4538]/15"
+                  >
+                    {mat}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Panel desplegable: SOLO existe en pantalla cuando dan clic en "Sobre mí" */}
+        {isAboutOpen && (
+          <div
+            id="sobre-mi-panel"
+            className="mt-8 pt-8 border-t border-[#23261E]/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+          >
+            <div className="lg:col-span-7 bg-[#FCFBF7] border border-[#23261E]/12 rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-[#2F4538] font-medium">
+                    Sobre mí · La mirada de la artista
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsAboutOpen(false)}
+                    className="text-xs text-[#6B6659] underline hover:text-[#1D2019]"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+                <blockquote className="font-serif text-base sm:text-lg text-[#1D2019] leading-relaxed space-y-3 italic">
+                  <p>
+                    “Los olvidados del mundo: los árboles. Pasamos junto a las
+                    cosas evidentes, cotidianas, y nos da igual: una hoja seca,
+                    una corteza, una semilla, una pepa... a mí no.”
+                  </p>
+                  <p>
+                    “Recolecto, lavo, cepillo suavemente, limpio, dejo secar,
+                    organizo, compongo creando una metamorfosis a través
+                    de movimientos, ritmos y simetrías para colgar en las
+                    paredes algo eterno, delicado, sorprendente y cálido,
+                    dejando que quienes vean mis cuadros perciban esa conexión.”
+                  </p>
+                </blockquote>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 bg-[#EFEAE0] border border-[#23261E]/15 rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-5">
+              <div className="space-y-2.5">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#6B6659]">
+                  Del bosque a tu pared
+                </p>
+                <h3 className="font-serif text-xl sm:text-2xl text-[#1D2019] leading-snug">
+                  Cada espacio pide su propia historia natural.
+                </h3>
+                <p className="text-xs sm:text-sm text-[#555146] leading-relaxed">
+                  Ningún cuadro se repite igual. Puedes elegir una{" "}
+                  <strong>pieza única disponible</strong> en el catálogo o
+                  escribirnos para <strong>cotizar una obra a medida</strong>{" "}
+                  inspirada en tus tonos, materia prima y dimensiones ideales.
+                </p>
+              </div>
+
+              <a
+                href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(
+                  "Hola Naturaleza Minimalista, leí sobre el proceso artesanal y me gustaría conversar sobre un cuadro o encargo a medida."
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center px-5 py-3 rounded-full bg-[#2F4538] text-[#F7F4EC] text-xs uppercase tracking-[0.14em] hover:bg-[#23261E] transition"
+              >
+                Cotizar una idea por WhatsApp
+              </a>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Catálogo con menú lateral izquierdo ocultable y multiselección */}
@@ -400,16 +497,28 @@ export default function App() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {hayFiltrosActivos && (
               <button
                 type="button"
                 onClick={limpiarTodosLosFiltros}
                 className="px-3.5 py-2 rounded-full text-xs border border-[#23261E]/20 bg-[#FCFBF7] text-[#555146] hover:text-[#1D2019]"
               >
-                Limpiar ({selectedCategories.length + selectedStatuses.length})
+                Limpiar ({totalFiltrosActivos})
               </button>
             )}
+
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              aria-label="Ordenar por precio"
+              className="px-3.5 py-2 rounded-full text-xs border border-[#23261E]/20 bg-[#FCFBF7] text-[#23261E] focus:outline-none focus:border-[#2F4538] cursor-pointer"
+            >
+              <option value="default">Ordenar: Destacados</option>
+              <option value="price_asc">Precio: menor a mayor</option>
+              <option value="price_desc">Precio: mayor a menor</option>
+            </select>
+
             <button
               type="button"
               onClick={() => setIsFiltersOpen((prev) => !prev)}
